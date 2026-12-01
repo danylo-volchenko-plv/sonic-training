@@ -4,3 +4,7 @@ hello_world_SOURCES = src/main.c \
 					  inc/hello.h
 hello_world_CPPFLAGS = -I$(top_srcdir)/inc
 
+.PHONY: clean-all
+clean-all:
+	$(MAKE) uninstall
+	$(MAKE) maintainer-clean
