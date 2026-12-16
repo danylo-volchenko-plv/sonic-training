@@ -407,11 +407,23 @@ sai_status_t get_lag_attribute(_In_ const sai_object_key_t   *key,
 
 			for (uint32_t idx = 0; idx < MAX_NUMBER_OF_LAG_MEMBERS; idx++) {
 				sai_object_id_t member_oid = lag_db.lags[db_index].members_ids[idx];
-				if (member_oid != SAI_NULL_OBJECT_ID) {
-					if (count < capacity)
-						value->objlist.list[count] = member_oid;
-					count++;
-				}
+				uint32_t        member_idx = 0u;
+
+				if (member_oid == SAI_NULL_OBJECT_ID)
+					continue;
+
+				status = stub_object_to_type(member_oid, SAI_OBJECT_TYPE_LAG_MEMBER, &member_idx);
+				if (status != SAI_STATUS_SUCCESS)
+					continue;
+
+				if (member_idx >= MAX_NUMBER_OF_LAG_MEMBERS ||
+				    lag_db.members[member_idx].is_used == false)
+					continue;
+
+				sai_object_id_t port_oid = lag_db.members[member_idx].port_oid;
+				if (count < capacity)
+					value->objlist.list[count] = port_oid;
+				count++;
 			}
 
 			value->objlist.count = count;
